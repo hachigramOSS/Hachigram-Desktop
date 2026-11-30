@@ -392,7 +392,7 @@ void Histories::readClientSideMessage(not_null<HistoryItem*> item) {
 }
 
 void Histories::requestDialogEntry(not_null<Data::Folder*> folder) {
-	if (_dialogFolderRequests.contains(folder)) {
+	if (folder->isRequests() || _dialogFolderRequests.contains(folder)) {
 		return;
 	}
 	_dialogFolderRequests.emplace(folder);

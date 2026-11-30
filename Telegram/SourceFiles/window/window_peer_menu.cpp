@@ -562,6 +562,9 @@ void Filler::addTogglePin() {
 	const auto entry = _thread ? (Dialogs::Entry*)_thread : _sublist;
 	if (!entry || entry->fixedOnTopIndex()) {
 		return;
+	} else if (const auto folder = entry->folder()
+		; folder && folder->isRequests()) {
+		return;
 	}
 	const auto community = _peer ? _peer->asChannel() : nullptr;
 	if (community
@@ -4716,11 +4719,15 @@ void TogglePinnedThread(
 }
 
 bool IsArchived(not_null<History*> history) {
-	return (history->folder() != nullptr);
+	const auto folder = history->folder();
+	return folder && folder->isArchive();
 }
 
 bool CanArchive(History *history, PeerData *peer) {
+	const auto folder = history ? history->folder() : nullptr;
 	if (history && history->useTopPromotion()) {
+		return false;
+	} else if (folder && folder->isRequests()) {
 		return false;
 	} else if (const auto channel = peer ? peer->asChannel() : nullptr
 		; channel && channel->isCommunity()) {

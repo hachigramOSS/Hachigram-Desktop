@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "apiwrap.h"
 #include "base/unixtime.h"
 #include "core/application.h"
+#include "data/components/message_requests.h"
 #include "data/data_changes.h"
 #include "data/data_channel.h"
 #include "data/data_chat.h"
@@ -547,7 +548,9 @@ bool NotifySettings::soundUnknown(not_null<const Thread*> thread) const {
 bool NotifySettings::isMuted(
 		not_null<const PeerData*> peer,
 		crl::time *changesIn) const {
-	if (const auto until = peer->notify().muteUntil()) {
+	if (_owner->session().messageRequests().silenced(peer)) {
+		return true;
+	} else if (const auto until = peer->notify().muteUntil()) {
 		return MutedFromUntil(*until, changesIn);
 	} else if (const auto community = CommunityFallback(peer)) {
 		if (const auto until = community->notify().muteUntil()) {

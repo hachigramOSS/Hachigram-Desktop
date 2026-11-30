@@ -2843,6 +2843,7 @@ void Widget::updateStoriesVisibility(anim::type animated) {
 		|| _openedCommunity
 		|| showingSuggestionsDuringWidthAnimation()
 		|| (widthAnimation && _openedFolder)
+		|| (_openedFolder && _openedFolder->isRequests())
 		|| _childList
 		|| _stories->empty()
 		|| (pulledDown && hiddenAnimated);

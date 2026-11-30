@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/business/data_business_info.h"
 #include "data/business/data_shortcut_messages.h"
 #include "data/components/ephemeral_messages.h"
+#include "data/components/message_requests.h"
 #include "data/components/scheduled_messages.h"
 #include "data/components/sponsored_messages.h"
 #include "data/components/welcome_messages.h"
@@ -1732,6 +1733,7 @@ History *Session::historyLoaded(const PeerData *peer) {
 
 void Session::deleteConversationLocally(not_null<PeerData*> peer) {
 	Tgw::DeleteChatStorage(_session, peer->id);
+	_session->messageRequests().forget(peer);
 	const auto markLeft = [&] {
 		if (const auto channel = peer->asMegagroup()) {
 			channel->addFlags(ChannelDataFlag::Left);

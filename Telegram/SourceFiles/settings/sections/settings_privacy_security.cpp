@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/core_cloud_password.h"
 #include "core/core_settings.h"
 #include "core/update_checker.h"
+#include "data/components/message_requests.h"
 #include "data/components/passkeys.h"
 #include "data/components/top_peers.h"
 #include "data/data_channel.h"
@@ -79,6 +80,7 @@ namespace Settings {
 namespace {
 
 constexpr auto kUpdateTimeout = 60 * crl::time(1000);
+constexpr auto kRequestsReplyLimit = 2048;
 
 using Privacy = Api::UserPrivacy;
 
@@ -1001,6 +1003,113 @@ void BuildArchiveAndMuteSection(SectionBuilder &builder) {
 		rpl::mappers::_1 || rpl::mappers::_2));
 }
 
+void EditRequestsReplyBox(not_null<Ui::GenericBox*> box) {
+	box->setTitle(tr::lng_hachi_requests_reply_text());
+
+	const auto text = Data::MessageRequests::AutoReplyText();
+	const auto skip = QMargins(0, 0, 0, st::settingsPrivacySkip);
+	const auto field = box->addRow(
+		object_ptr<Ui::InputField>(
+			box,
+			st::defaultInputField,
+			Ui::InputField::Mode::MultiLine,
+			tr::lng_hachi_requests_reply_text(),
+			TextWithTags{ text }),
+		st::boxRowPadding + skip);
+	field->setMaxLength(kRequestsReplyLimit);
+	Ui::AddDividerText(
+		box->verticalLayout(),
+		tr::lng_hachi_requests_reply_about());
+
+	box->setFocusCallback([=] { field->setFocusFast(); });
+	box->addButton(tr::lng_settings_save(), [=] {
+		Data::MessageRequests::SetAutoReplyText(
+			field->getLastText().trimmed());
+		box->closeBox();
+	});
+	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
+}
+
+void BuildMessageRequestsSection(SectionBuilder &builder) {
+	using Requests = Data::MessageRequests;
+
+	const auto controller = builder.controller();
+	const auto enabled = std::make_shared<rpl::variable<bool>>(
+		Requests::Enabled());
+	const auto reply = std::make_shared<rpl::variable<bool>>(
+		Requests::AutoReply());
+
+	builder.addSkip();
+	builder.addSubsectionTitle({
+		.id = u"privacy/requests"_q,
+		.title = tr::lng_hachi_requests_name(),
+		.keywords = { u"requests"_q, u"unknown"_q, u"spam"_q },
+	});
+
+	const auto folder = builder.addButton({
+		.id = u"privacy/requests_folder"_q,
+		.title = tr::lng_hachi_requests_folder(),
+		.st = &st::settingsButtonNoIcon,
+		.toggled = rpl::single(Requests::Enabled()),
+		.keywords = { u"requests"_q, u"folder"_q, u"unknown"_q },
+	});
+	if (folder) {
+		folder->toggledChanges(
+		) | rpl::on_next([=](bool toggled) {
+			Requests::SetEnabled(toggled);
+			*enabled = toggled;
+		}, folder->lifetime());
+	}
+
+	const auto silence = builder.addButton({
+		.id = u"privacy/requests_silence"_q,
+		.title = tr::lng_hachi_requests_silence(),
+		.st = &st::settingsButtonNoIcon,
+		.toggled = rpl::single(Requests::Silence()),
+		.keywords = { u"requests"_q, u"mute"_q, u"silence"_q },
+		.shown = enabled->value(),
+	});
+	if (silence) {
+		silence->toggledChanges(
+		) | rpl::on_next([=](bool toggled) {
+			Requests::SetSilence(toggled);
+		}, silence->lifetime());
+	}
+
+	const auto autoReply = builder.addButton({
+		.id = u"privacy/requests_reply"_q,
+		.title = tr::lng_hachi_requests_reply(),
+		.st = &st::settingsButtonNoIcon,
+		.toggled = rpl::single(Requests::AutoReply()),
+		.keywords = { u"requests"_q, u"reply"_q, u"auto"_q },
+		.shown = enabled->value(),
+	});
+	if (autoReply) {
+		autoReply->toggledChanges(
+		) | rpl::on_next([=](bool toggled) {
+			Requests::SetAutoReply(toggled);
+			*reply = toggled;
+		}, autoReply->lifetime());
+	}
+
+	builder.addButton({
+		.id = u"privacy/requests_reply_text"_q,
+		.title = tr::lng_hachi_requests_reply_text(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] {
+			controller->show(Box(EditRequestsReplyBox));
+		},
+		.keywords = { u"requests"_q, u"reply"_q, u"text"_q },
+		.shown = rpl::combine(
+			enabled->value(),
+			reply->value(),
+			rpl::mappers::_1 && rpl::mappers::_2),
+	});
+
+	builder.addSkip();
+	builder.addDividerText(tr::lng_hachi_requests_about());
+}
+
 void BuildBotsAndWebsitesSection(SectionBuilder &builder) {
 	const auto controller = builder.controller();
 	const auto session = builder.session();
@@ -1143,6 +1252,7 @@ void BuildPrivacySecuritySectionContent(SectionBuilder &builder) {
 	BuildSecuritySection(builder, trigger());
 	BuildPrivacySection(builder);
 	BuildArchiveAndMuteSection(builder);
+	BuildMessageRequestsSection(builder);
 	BuildBotsAndWebsitesSection(builder);
 	BuildConfirmationExtensions(builder);
 	BuildTopPeersSection(builder);

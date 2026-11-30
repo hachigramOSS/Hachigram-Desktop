@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/painter.h"
 
 #include "styles/style_dialogs.h"
+#include "styles/style_window.h"
 
 namespace Data {
 namespace {
@@ -115,8 +116,12 @@ Folder::Folder(not_null<Session*> owner, FolderId id)
 	&owner->session(),
 	FilterId(),
 	owner->maxPinnedChatsLimitValue(this))
-, _name(tr::lng_archived_name(tr::now)) {
+, _name(computeName()) {
 	indexNameParts();
+
+	if (isRequests()) {
+		_chatsList.setLoaded();
+	}
 
 	session().changes().peerUpdates(
 		PeerUpdate::Flag::Name
@@ -144,7 +149,7 @@ Folder::Folder(not_null<Session*> owner, FolderId id)
 
 	Lang::Updated(
 	) | rpl::on_next([=] {
-		_name = tr::lng_archived_name(tr::now);
+		_name = computeName();
 		++_nameVersion;
 		updateChatListEntry();
 	}, _lifetime);
@@ -152,6 +157,20 @@ Folder::Folder(not_null<Session*> owner, FolderId id)
 
 FolderId Folder::id() const {
 	return _id;
+}
+
+bool Folder::isArchive() const {
+	return (_id == kId);
+}
+
+bool Folder::isRequests() const {
+	return (_id == kRequestsId);
+}
+
+QString Folder::computeName() const {
+	return isRequests()
+		? tr::lng_hachi_requests_name(tr::now)
+		: tr::lng_archived_name(tr::now);
 }
 
 void Folder::indexNameParts() {
@@ -276,15 +295,18 @@ void Folder::paintUserpic(
 		PainterHighQualityEnabler hq(p);
 		p.drawEllipse(x, y, size, size);
 	}
+	const auto &icon = isRequests()
+		? st::windowFilterTypeNonContacts
+		: st::dialogsArchiveUserpic;
 	if (size == st::defaultDialogRow.photoSize) {
 		const auto rect = QRect{ x, y, size, size };
 		if (overrideFg) {
-			st::dialogsArchiveUserpic.paintInCenter(
+			icon.paintInCenter(
 				p,
 				rect,
 				(*overrideFg)->c);
 		} else {
-			st::dialogsArchiveUserpic.paintInCenter(p, rect);
+			icon.paintInCenter(p, rect);
 		}
 	} else {
 		p.save();
@@ -294,12 +316,12 @@ void Folder::paintUserpic(
 		const auto skip = st::defaultDialogRow.photoSize;
 		const auto rect = QRect{ -skip, -skip, 2 * skip, 2 * skip };
 		if (overrideFg) {
-			st::dialogsArchiveUserpic.paintInCenter(
+			icon.paintInCenter(
 				p,
 				rect,
 				(*overrideFg)->c);
 		} else {
-			st::dialogsArchiveUserpic.paintInCenter(p, rect);
+			icon.paintInCenter(p, rect);
 		}
 		p.restore();
 	}
@@ -376,7 +398,9 @@ void Folder::applyPinnedUpdate(const MTPDupdateDialogPinned &data) {
 }
 
 int Folder::fixedOnTopIndex() const {
-	return kArchiveFixOnTopIndex;
+	return isRequests()
+		? kRequestsFixOnTopIndex
+		: kArchiveFixOnTopIndex;
 }
 
 bool Folder::shouldBeInChatList() const {

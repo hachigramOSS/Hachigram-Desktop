@@ -5246,6 +5246,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_verification_codes_about" = "Third-party services, like websites and stores, can send verification codes to your phone number via Telegram instead of SMS. Such codes will appear in this chat.\n\nIf you didn't request any codes — don't worry! Most likely, someone made a mistake when entering their number.";
 
 "lng_archived_name" = "Archived chats";
+"lng_hachi_requests_name" = "Message requests";
+"lng_hachi_requests_folder" = "Message requests folder";
+"lng_hachi_requests_silence" = "Silence requests";
+"lng_hachi_requests_reply" = "Auto-reply to requests";
+"lng_hachi_requests_reply_text" = "Auto-reply text";
+"lng_hachi_requests_about" = "The first message from someone you have never written to lands in a Message requests folder instead of your chat list. Contacts and bots are not affected. Replying moves the chat back to the main list.";
+"lng_hachi_requests_reply_about" = "Sent once, when a chat lands in requests. It ends with \"- sent by hachigram\" so your other devices know not to send it again.";
 "lng_archived_add" = "Archive";
 "lng_archived_remove" = "Unarchive";
 "lng_archived_added" = "Chat archived.\nMuted chats stay archived when new messages arrive.";

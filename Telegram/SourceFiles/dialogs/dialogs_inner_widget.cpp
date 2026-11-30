@@ -699,9 +699,7 @@ void InnerWidget::refreshWithCollapsedRows(bool toTop) {
 	_collapsedSelected = -1;
 
 	_collapsedRows.clear();
-	const auto archive = !_shownList->empty()
-		? _shownList->begin()->get()->folder()
-		: nullptr;
+	const auto archive = archiveOnTop();
 	const auto inMainMenu = session().settings().archiveInMainMenu();
 	if (archive && (session().settings().archiveCollapsed() || inMainMenu)) {
 		if (_selected && _selected->folder() == archive) {
@@ -730,6 +728,13 @@ void InnerWidget::refreshWithCollapsedRows(bool toTop) {
 	}
 }
 
+Data::Folder *InnerWidget::archiveOnTop() const {
+	const auto folder = _shownList->empty()
+		? nullptr
+		: _shownList->begin()->get()->folder();
+	return (folder && folder->isArchive()) ? folder : nullptr;
+}
+
 int InnerWidget::skipTopHeight() const {
 	return (_skipTopDialog && !_shownList->empty())
 		? _shownList->begin()->get()->height()
@@ -737,7 +742,7 @@ int InnerWidget::skipTopHeight() const {
 }
 
 int InnerWidget::archiveBandHeight() const {
-	if (_shownList->empty() || !_shownList->begin()->get()->folder()) {
+	if (!archiveOnTop()) {
 		return 0;
 	}
 	return int(_collapsedRows.size()) * st::dialogsImportantBarHeight
@@ -752,9 +757,7 @@ void InnerWidget::refreshWithArchiveSlide() {
 			&& isVisible()
 			&& (_visibleTop < band);
 	};
-	const auto archive = _shownList->empty()
-		? nullptr
-		: _shownList->begin()->get()->folder();
+	const auto archive = archiveOnTop();
 	const auto grab = [&](int height) {
 		return GrabArchiveBand(
 			this,
@@ -5135,9 +5138,7 @@ Data::Forum *InnerWidget::shownForum() const {
 }
 
 bool InnerWidget::needCollapsedRowsRefresh() const {
-	const auto archive = !_shownList->empty()
-		? _shownList->begin()->get()->folder()
-		: nullptr;
+	const auto archive = archiveOnTop();
 	const auto collapsedHasArchive = !_collapsedRows.empty()
 		&& (_collapsedRows.back()->folder != nullptr);
 	const auto archiveIsCollapsed = (archive != nullptr)

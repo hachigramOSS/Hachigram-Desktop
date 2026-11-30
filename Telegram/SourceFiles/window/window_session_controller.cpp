@@ -2268,6 +2268,9 @@ bool SessionController::uniqueChatsInSearchResults(
 
 bool SessionController::openFolderInDifferentWindow(
 		not_null<Data::Folder*> folder) {
+	if (!folder->isArchive()) {
+		return false;
+	}
 	const auto id = SeparateId(SeparateType::Archive, &session());
 	if (const auto separate = Core::App().separateWindowFor(id)) {
 		if (separate == _window) {

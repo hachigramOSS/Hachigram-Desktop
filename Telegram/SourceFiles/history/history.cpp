@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/ui_integration.h"
 #include "data/business/data_shortcut_messages.h"
 #include "data/components/credits.h"
+#include "data/components/message_requests.h"
 #include "data/components/scheduled_messages.h"
 #include "data/components/sponsored_messages.h"
 #include "data/components/top_peers.h"
@@ -2531,6 +2532,7 @@ void History::clearFolder() {
 }
 
 void History::setFolderPointer(Data::Folder *folder) {
+	folder = session().messageRequests().adjustFolder(this, folder);
 	if (_folder == folder) {
 		return;
 	}
@@ -3544,6 +3546,7 @@ void History::applyDialog(
 		data.vread_inbox_max_id().v,
 		data.vread_outbox_max_id().v);
 	applyDialogTopMessage(data.vtop_message().v);
+	session().messageRequests().dialogApplied(this);
 	setUnreadMark(data.is_unread_mark());
 	unreadMentions().setCount(data.vunread_mentions_count().v);
 	unreadReactions().setCount(data.vunread_reactions_count().v);

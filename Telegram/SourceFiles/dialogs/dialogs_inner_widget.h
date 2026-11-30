@@ -477,6 +477,7 @@ private:
 	void rebuildCommunitySections();
 	void updateCommunityRequestableGeometry();
 	void setCommunityPressed(int pressed);
+	[[nodiscard]] Data::Folder *archiveOnTop() const;
 	[[nodiscard]] int skipTopHeight() const;
 	[[nodiscard]] int archiveBandHeight() const;
 	void refreshWithArchiveSlide();

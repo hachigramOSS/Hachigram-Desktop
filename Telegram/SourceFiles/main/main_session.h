@@ -43,6 +43,7 @@ class EphemeralMessages;
 class SponsoredMessages;
 class TopPeers;
 class Factchecks;
+class MessageRequests;
 class LocationPickers;
 class Credits;
 class PromoSuggestions;
@@ -188,6 +189,9 @@ public:
 	[[nodiscard]] Data::Factchecks &factchecks() const {
 		return *_factchecks;
 	}
+	[[nodiscard]] Data::MessageRequests &messageRequests() const {
+		return *_messageRequests;
+	}
 	[[nodiscard]] Data::LocationPickers &locationPickers() const {
 		return *_locationPickers;
 	}
@@ -332,6 +336,7 @@ private:
 
 	// _data depends on _downloader / _uploader.
 	const std::unique_ptr<Data::Session> _data;
+	const std::unique_ptr<Data::MessageRequests> _messageRequests;
 	const not_null<UserData*> _user;
 
 	// _emojiStickersPack depends on _data.

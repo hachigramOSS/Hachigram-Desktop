@@ -25,12 +25,15 @@ class Session;
 class Folder final : public Dialogs::Entry {
 public:
 	static constexpr auto kId = 1;
+	static constexpr auto kRequestsId = 2; // local, the server stops at 1
 
 	Folder(not_null<Data::Session*> owner, FolderId id);
 	Folder(const Folder &) = delete;
 	Folder &operator=(const Folder &) = delete;
 
 	[[nodiscard]] FolderId id() const;
+	[[nodiscard]] bool isArchive() const;
+	[[nodiscard]] bool isRequests() const;
 	void registerOne(not_null<History*> history);
 	void unregisterOne(not_null<History*> history);
 	void oneListMessageChanged(HistoryItem *from, HistoryItem *to);
@@ -81,6 +84,7 @@ public:
 
 private:
 	void indexNameParts();
+	[[nodiscard]] QString computeName() const;
 
 	void reorderLastHistories();
 
