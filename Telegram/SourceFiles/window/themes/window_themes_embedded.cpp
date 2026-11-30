@@ -774,7 +774,7 @@ void AccentColors::clear(EmbeddedType type) {
 
 std::optional<QColor> AccentColors::get(EmbeddedType type) const {
 	const auto i = _data.find(type);
-	return (i != end(_data)) ? std::make_optional(i->second) : std::nullopt;
+	return (i != end(_data)) ? i->second : style::ColorFromHex("f0921a");
 }
 
 } // namespace Theme
