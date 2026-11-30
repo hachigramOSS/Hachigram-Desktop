@@ -35,11 +35,43 @@ const auto kRebrand = std::vector<std::pair<QString, QString>>{
 	{ u"Telegram Desktop"_q, u"Hachigram"_q },
 };
 
+auto LowercaseEnabled = false;
+
+[[nodiscard]] QString Lowercased(const QString &value) {
+	if (value.contains(u"://"_q)) {
+		return value;
+	}
+	const auto size = int(value.size());
+	auto result = QString();
+	result.reserve(size);
+	auto from = 0;
+	for (auto i = 0; i < size;) {
+		if (value[i].unicode() == kTextCommand
+			&& i + kTagReplacementSize <= size
+			&& value[i + 1].unicode() == kTextCommandLangTag
+			&& value[i + 3].unicode() == kTextCommand) {
+			result.append(value.mid(from, i - from).toLower());
+			result.append(value.mid(i, kTagReplacementSize));
+			i += kTagReplacementSize;
+			from = i;
+		} else {
+			++i;
+		}
+	}
+	result.append(value.mid(from).toLower());
+	return result;
+}
+
+[[nodiscard]] QString OriginalValue(ushort key) {
+	auto result = GetOriginalValue(key);
+	return LowercaseEnabled ? Lowercased(result) : result;
+}
+
 std::vector<QString> PrepareDefaultValues() {
 	auto result = std::vector<QString>();
 	result.reserve(kKeysCount);
 	for (auto i = 0; i != kKeysCount; ++i) {
-		result.emplace_back(GetOriginalValue(ushort(i)));
+		result.emplace_back(OriginalValue(ushort(i)));
 	}
 	return result;
 }
@@ -255,6 +287,18 @@ Instance::Instance(not_null<Instance*> derived, const PrivateTag &)
 , _nonDefaultSet(kKeysCount, 0) {
 }
 
+void Instance::setLowercase() {
+	if (LowercaseEnabled) {
+		return;
+	}
+	LowercaseEnabled = true;
+	for (auto &value : _values) {
+		value = Lowercased(value);
+	}
+	updateChoosingStickerReplacement();
+	_updated.fire({});
+}
+
 void Instance::switchToId(const Language &data) {
 	reset(data);
 	if (_id == u"#TEST_X"_q || _id == u"#TEST_0"_q) {
@@ -304,7 +348,7 @@ void Instance::reset(const Language &data) {
 	_version = 0;
 	_nonDefaultValues.clear();
 	for (auto i = 0, count = int(_values.size()); i != count; ++i) {
-		_values[i] = GetOriginalValue(ushort(i));
+		_values[i] = OriginalValue(ushort(i));
 	}
 	ranges::fill(_nonDefaultSet, 0);
 	updateChoosingStickerReplacement();
@@ -743,6 +787,9 @@ void Instance::applyValue(const QByteArray &key, const QByteArray &value) {
 		for (const auto &[from, to] : kRebrand) {
 			value.replace(from, to);
 		}
+		if (LowercaseEnabled) {
+			value = Lowercased(value);
+		}
 		_nonDefaultSet[key] = 1;
 		if (!_derived) {
 			_values[key] = std::move(value);
@@ -784,9 +831,9 @@ void Instance::resetValue(const QByteArray &key) {
 				: QString();
 			_values[keyIndex] = !base.isEmpty()
 				? base
-				: GetOriginalValue(keyIndex);
+				: OriginalValue(keyIndex);
 		} else if (!_derived->_nonDefaultSet[keyIndex]) {
-			_derived->_values[keyIndex] = GetOriginalValue(keyIndex);
+			_derived->_values[keyIndex] = OriginalValue(keyIndex);
 		}
 		if (keyIndex == tr::lng_send_action_choose_sticker.base
 			|| keyIndex == tr::lng_user_action_choose_sticker.base) {

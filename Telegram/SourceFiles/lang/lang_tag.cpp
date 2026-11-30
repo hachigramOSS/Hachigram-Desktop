@@ -18,6 +18,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Lang {
 namespace {
 
+auto ExactCounts = false;
+
 //
 // http://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html
 //
@@ -917,8 +919,16 @@ int NonZeroPartToInt(QString value) {
 		: (value.isEmpty() ? 0 : value.toInt());
 }
 
+void SetExactCounts(bool exact) {
+	ExactCounts = exact;
+}
+
 ShortenedCount FormatCountToShort(int64 number, bool onlyK) {
 	auto result = ShortenedCount{ number };
+	if (ExactCounts) {
+		result.string = QString::number(number);
+		return result;
+	}
 	const auto abs = std::abs(number);
 	const auto shorten = [&](int64 divider, char multiplier) {
 		const auto sign = (number > 0) ? 1 : -1;

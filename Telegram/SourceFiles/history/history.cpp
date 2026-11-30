@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "calls/calls_instance.h"
 #include "core/application.h"
 #include "core/crash_reports.h"
+#include "core/hachi_options.h"
 #include "core/ui_integration.h"
 #include "data/business/data_shortcut_messages.h"
 #include "data/components/credits.h"
@@ -3453,7 +3454,8 @@ void History::updateChatListExistence() {
 }
 
 bool History::useTopPromotion() const {
-	if (!isTopPromoted()) {
+	if (!isTopPromoted()
+		|| Hachi::Enabled(Hachi::Option::HideProxySponsor)) {
 		return false;
 	} else if (const auto channel = peer->asChannel()) {
 		return !isPinnedDialog(FilterId()) && !channel->amIn();

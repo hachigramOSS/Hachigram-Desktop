@@ -5246,6 +5246,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_verification_codes_about" = "Third-party services, like websites and stores, can send verification codes to your phone number via Telegram instead of SMS. Such codes will appear in this chat.\n\nIf you didn't request any codes — don't worry! Most likely, someone made a mistake when entering their number.";
 
 "lng_archived_name" = "Archived chats";
+"lng_hachi_settings" = "Hachigram";
+"lng_hachi_appearance" = "Appearance";
+"lng_hachi_lowercase" = "Lowercase interface";
+"lng_hachi_exact_counts" = "Exact counters";
+"lng_hachi_show_seconds" = "Seconds in message time";
+"lng_hachi_appearance_about" = "Exact counters show 12345 instead of 12.3K for views, members and reactions.";
+"lng_hachi_chats" = "Chats";
+"lng_hachi_hide_stories" = "Hide stories";
+"lng_hachi_hide_sponsor" = "Hide proxy sponsor";
+"lng_hachi_show_id" = "Show IDs in profiles";
+"lng_hachi_chats_about" = "The proxy sponsor is the channel some proxies pin to the top of your chat list.";
 "lng_hachi_requests_name" = "Message requests";
 "lng_hachi_requests_folder" = "Message requests folder";
 "lng_hachi_requests_silence" = "Silence requests";

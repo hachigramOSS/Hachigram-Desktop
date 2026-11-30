@@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_chat.h"
 #include "settings/sections/settings_credits.h"
 #include "settings/sections/settings_folders.h"
+#include "settings/sections/settings_hachigram.h"
 #include "settings/sections/settings_information.h"
 #include "settings/sections/settings_notifications.h"
 #include "settings/sections/settings_premium.h"
@@ -389,6 +390,13 @@ void BuildSectionButtons(SectionBuilder &builder) {
 		.targetSection = PrivacySecurityId(),
 		.icon = { &st::menuIconLock },
 		.keywords = { u"security"_q, u"passcode"_q, u"password"_q, u"2fa"_q },
+	});
+
+	builder.addSectionButton({
+		.title = tr::lng_hachi_settings(),
+		.targetSection = HachigramId(),
+		.icon = { &st::menuIconCustomize },
+		.keywords = { u"hachigram"_q, u"lowercase"_q, u"stories"_q },
 	});
 
 	builder.addSectionButton({

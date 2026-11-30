@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "chat_helpers/message_field.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
+#include "core/hachi_options.h"
 #include "core/shortcuts.h"
 #include "core/update_checker.h"
 #include "data/components/recent_peers.h"
@@ -1566,6 +1567,12 @@ void Widget::setupMainMenuToggle() {
 }
 
 void Widget::setupStories() {
+	Hachi::Value(
+		Hachi::Option::HideStories
+	) | rpl::skip(1) | rpl::on_next([=] {
+		updateStoriesVisibility();
+	}, _stories->lifetime());
+
 	_stories->verticalScrollEvents(
 	) | rpl::on_next([=](not_null<QWheelEvent*> e) {
 		_scroll->viewportEvent(e);
@@ -2844,6 +2851,7 @@ void Widget::updateStoriesVisibility(anim::type animated) {
 		|| showingSuggestionsDuringWidthAnimation()
 		|| (widthAnimation && _openedFolder)
 		|| (_openedFolder && _openedFolder->isRequests())
+		|| Hachi::Enabled(Hachi::Option::HideStories)
 		|| _childList
 		|| _stories->empty()
 		|| (pulledDown && hiddenAnimated);

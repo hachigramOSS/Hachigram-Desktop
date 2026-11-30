@@ -659,6 +659,8 @@ PRIVATE
     core/external_control.h
     core/file_utilities.cpp
     core/file_utilities.h
+    core/hachi_options.cpp
+    core/hachi_options.h
     core/launcher.cpp
     core/launcher.h
     core/local_url_handlers.cpp
@@ -2075,6 +2077,8 @@ PRIVATE
     settings/sections/settings_folders.h
     settings/sections/settings_global_ttl.cpp
     settings/sections/settings_global_ttl.h
+    settings/sections/settings_hachigram.cpp
+    settings/sections/settings_hachigram.h
     settings/sections/settings_information.cpp
     settings/sections/settings_information.h
     settings/settings_intro.cpp

@@ -87,6 +87,8 @@ public:
 		return _updated.events();
 	}
 
+	void setLowercase();
+
 	QString getValue(ushort key) const {
 		Expects(key < _values.size());
 
