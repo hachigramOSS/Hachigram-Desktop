@@ -36,6 +36,11 @@ introCoverTitle: FlatLabel(defaultFlatLabel) {
 	}
 }
 introCoverTitleTop: 136px;
+introWordmark: icon {
+	{ "intro_wordmark", introTitleFg },
+	{ "intro_wordmark_dot", windowBgActive },
+};
+introWordmarkTop: 130px;
 introCoverDescription: FlatLabel(defaultFlatLabel) {
 	textFg: introDescriptionFg;
 	align: align(center);

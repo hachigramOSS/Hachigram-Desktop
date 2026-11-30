@@ -29,6 +29,12 @@ constexpr auto kCloudLangPackName = "tdesktop"_cs;
 constexpr auto kCustomLanguage = "#custom"_cs;
 constexpr auto kLangValuesLimit = 20000;
 
+const auto kRebrand = std::vector<std::pair<QString, QString>>{
+	{ u"the official Telegram Desktop app"_q, u"Hachigram"_q },
+	{ u"Official free messaging app"_q, u"Unofficial messaging app"_q },
+	{ u"Telegram Desktop"_q, u"Hachigram"_q },
+};
+
 std::vector<QString> PrepareDefaultValues() {
 	auto result = std::vector<QString>();
 	result.reserve(kKeysCount);
@@ -734,6 +740,9 @@ QString Instance::getNonDefaultValue(const QByteArray &key) const {
 void Instance::applyValue(const QByteArray &key, const QByteArray &value) {
 	_nonDefaultValues[key] = value;
 	ParseKeyValue(key, value, [&](ushort key, QString &&value) {
+		for (const auto &[from, to] : kRebrand) {
+			value.replace(from, to);
+		}
 		_nonDefaultSet[key] = 1;
 		if (!_derived) {
 			_values[key] = std::move(value);

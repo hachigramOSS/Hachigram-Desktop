@@ -14,6 +14,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_app_config.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
+#include "ui/rp_widget.h"
+
+#include "styles/style_intro.h"
 
 namespace Intro {
 namespace details {
@@ -24,7 +27,22 @@ StartWidget::StartWidget(
 	not_null<Data*> data)
 : Step(parent, account, data, true) {
 	setMouseTracking(true);
-	setTitleText(rpl::single(u"Hachigram"_q));
+	setTitleText(rpl::single(QString()));
+
+	const auto wordmark = Ui::CreateChild<Ui::RpWidget>(this);
+	wordmark->resize(st::introWordmark.size());
+	wordmark->setAttribute(Qt::WA_TransparentForMouseEvents);
+	wordmark->paintRequest(
+	) | rpl::on_next([=] {
+		auto p = QPainter(wordmark);
+		st::introWordmark.paint(p, 0, 0, wordmark->width());
+	}, wordmark->lifetime());
+	sizeValue(
+	) | rpl::on_next([=](QSize size) {
+		wordmark->moveToLeft(
+			(size.width() - wordmark->width()) / 2,
+			contentTop() + st::introWordmarkTop);
+	}, wordmark->lifetime());
 	setDescriptionText(tr::lng_intro_about());
 	show();
 }
